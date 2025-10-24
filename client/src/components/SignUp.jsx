@@ -45,7 +45,7 @@ const Signup = () => {
       data.append('password', formData.password);
       if (formData.profilePic) data.append('profilePic', formData.profilePic);
 
-      const res = await fetch('http://localhost:5000/api/user/signup', {
+      const res = await fetch('https://rx-brewblend.onrender.com/api/user/signup', {
         method: 'POST',
         body: data, 
       });
