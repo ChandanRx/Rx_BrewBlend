@@ -11,7 +11,7 @@ const BakeryPage = () => {
   useEffect(() => {
     const fetchBakery = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/item"); // Replace with your API
+        const res = await fetch("https://rx-brewblend.onrender.com/api/item"); // Replace with your API
         if (!res.ok) throw new Error("Failed to fetch products");
 
         const data = await res.json();

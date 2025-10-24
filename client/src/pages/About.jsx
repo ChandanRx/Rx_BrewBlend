@@ -1,4 +1,8 @@
 import { motion } from 'framer-motion'
+import { DiCoffeescript } from "react-icons/di";
+import { IoLeaf } from "react-icons/io5";
+import { BiChair } from "react-icons/bi";
+import { FaHandshake } from "react-icons/fa6";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -109,10 +113,10 @@ const About = () => {
           </p>
 
           <ul className="grid sm:grid-cols-2 md:grid-cols-4 gap-4 text-[#2e2e2e]/90 font-medium">
-            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm">☕ Handpicked Ingredients</li>
-            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm">🌿 Seasonal Specialties</li>
-            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm">🪑 Cozy Minimal Interiors</li>
-            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm">🤝 Crafted with Passion</li>
+            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm flex items-center gap-1"><DiCoffeescript /> Handpicked Ingredients</li>
+            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm flex items-center gap-1"><IoLeaf/> Seasonal Specialties</li>
+            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm flex items-center gap-1"> <BiChair/> Cozy Minimal Interiors</li>
+            <li className="bg-[#f7f5f3] py-4 rounded-sm shadow-sm flex items-center gap-1"> <FaHandshake/> Crafted with Passion</li>
           </ul>
         </motion.div>
 

@@ -28,7 +28,7 @@ export const CartProvider = ({ children }) => {
 
   const getCart = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch("https://rx-brewblend.onrender.com/api/cart", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -41,7 +41,7 @@ export const CartProvider = ({ children }) => {
   // 🔹 Add item
   const addToCart = async (item) => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart/add", {
+      const res = await fetch("https://rx-brewblend.onrender.com/api/cart/add", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -68,7 +68,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       // 🛰️ 2️⃣ Then sync with backend (in background)
-      const res = await fetch(`http://localhost:5000/api/cart/remove/${productId}`, {
+      const res = await fetch(`https://rx-brewblend.onrender.com/api/cart/remove/${productId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -85,7 +85,7 @@ export const CartProvider = ({ children }) => {
   // 🔹 Clear entire cart
   const clearCart = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart/clear", {
+      const res = await fetch("https://rx-brewblend.onrender.com/api/cart/clear", {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

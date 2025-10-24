@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { RiH2 } from 'react-icons/ri';
+
 
 const cardVariant = {
   hidden: { opacity: 0, y: 30 },

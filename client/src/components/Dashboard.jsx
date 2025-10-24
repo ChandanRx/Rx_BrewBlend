@@ -51,7 +51,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/item");
+        const res = await fetch("https://rx-brewblend.onrender.com/api/item");
         const data = await res.json();
         setProducts(data.items || []);
       } catch (err) {
@@ -61,7 +61,7 @@ const AdminDashboard = () => {
 
     const fetchOrders = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/orders/all", {
+        const res = await fetch("https://rx-brewblend.onrender.com/api/orders/all", {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
@@ -77,7 +77,7 @@ const AdminDashboard = () => {
 
     const fetchPayments = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/payment/all", {
+        const res = await fetch("https://rx-brewblend.onrender.com/api/payment/all", {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
@@ -122,7 +122,7 @@ const AdminDashboard = () => {
         console.log("No file selected, sending without photo");
       }
 
-      const res = await fetch("http://localhost:5000/api/item/add", {
+      const res = await fetch("https://rx-brewblend.onrender.com/api/item/add", {
         method: "POST",
         body: formData,
         headers: {
@@ -157,7 +157,7 @@ const AdminDashboard = () => {
       formData.append("discount", editProduct.discount || 0);
       if (editProduct.photo instanceof File) formData.append("photo", editProduct.photo);
 
-      const res = await fetch(`http://localhost:5000/api/item/edit/${editProduct._id}`, {
+      const res = await fetch(`https://rx-brewblend.onrender.com/api/item/edit/${editProduct._id}`, {
         method: "PUT",
         body: formData,
         headers: { Authorization: `Bearer ${token}` },
@@ -177,7 +177,7 @@ const AdminDashboard = () => {
   const handleRemoveProduct = async (id) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/item/remove/${id}`, {
+      const res = await fetch(`https://rx-brewblend.onrender.com/api/item/remove/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -191,7 +191,7 @@ const AdminDashboard = () => {
   // UPDATE ORDER STATUS
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/orders/status/${orderId}`, {
+      const res = await fetch(`https://rx-brewblend.onrender.com/api/orders/status/${orderId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

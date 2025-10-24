@@ -37,7 +37,7 @@ const Menu = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/item");
+        const res = await fetch("https://rx-brewblend.onrender.com/api/item");
         const data = await res.json();
 
         if (!res.ok) throw new Error(data.message || "Failed to fetch items");
@@ -141,7 +141,7 @@ const Menu = () => {
                       image={
                         item.photo?.startsWith("http")
                           ? item.photo
-                          : `http://localhost:5000/${item.photo}`
+                          : `https://rx-brewblend.onrender.com/${item.photo}`
                       }
                     />
                   </motion.div>
