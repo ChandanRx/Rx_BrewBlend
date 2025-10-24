@@ -1,0 +1,21 @@
+import { Navigate } from "react-router-dom";
+import { decodeJwt } from "jose";
+
+const UserRoute = ({ children }) => {
+  const token = localStorage.getItem("token");
+  if (!token) return <Navigate to="/signin" replace />;
+
+  try {
+    const decoded = decodeJwt(token);
+    if (decoded.role === "user") {
+      return children;
+    } else {
+      return <Navigate to="/" replace />;
+    }
+  } catch (err) {
+    console.error("Invalid token:", err);
+    return <Navigate to="/signin" replace />;
+  }
+};
+
+export default UserRoute;
