@@ -23,7 +23,7 @@ const Profile = () => {
           return;
         }
 
-        const res = await fetch(`http://localhost:5000/api/user/profile/${userId}`, {
+        const res = await fetch(`https://rx-brewblend.onrender.com/api/user/profile/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
