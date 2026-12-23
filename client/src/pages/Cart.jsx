@@ -23,7 +23,7 @@ const Cart = () => {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => navigate("/menu")}
-            className="bg-[#2e2e2e] text-white px-6 py-3 rounded shadow hover:bg-[#444] transition"
+            className="bg-[#2e2e2e] text-white px-6 py-3 rounded-none shadow hover:bg-[#444] transition"
           >
             Browse Menu
           </motion.button>
@@ -38,12 +38,12 @@ const Cart = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-center justify-between bg-white rounded-lg p-4 shadow-md"
+                className="flex items-center justify-between bg-white rounded-none p-4 shadow-md"
               >
                 <div className="flex items-center gap-4">
                   <img
                     src={product.photo}
-                    className="w-16 h-16 object-cover rounded"
+                    className="w-16 h-16 object-cover rounded-none"
                   />
                   <div>
                     <h3 className="text-lg font-semibold">{product.itemName}</h3>
@@ -59,7 +59,7 @@ const Cart = () => {
                       width:"20vw"
                     }});
                   }}
-                  className="text-sm bg-gray-50 text-gray-500 px-3 py-1 rounded"
+                  className="text-sm bg-gray-50 text-gray-500 px-3 py-1 rounded-none"
                 >
                   {/* <FaTrashAlt className="h-8 w-8"/> */}
                   <TbTrash className="h-8 w-8"/>
@@ -72,8 +72,15 @@ const Cart = () => {
             <div className="text-lg font-semibold mb-4">Total: ₹{total}</div>
             <motion.button
               whileTap={{ scale: 0.97 }}
-              onClick={() => navigate("/cart/payment")}
-              className="bg-[#2e2e2e] text-white px-6 py-3 rounded shadow hover:bg-[#444] transition"
+              onClick={() => {
+                if (!localStorage.getItem("token")) {
+                  toast.info("Please login or create an account to place your order");
+                  navigate("/signin", { state: { from: "/cart/payment" } });
+                  return;
+                }
+                navigate("/cart/payment");
+              }}
+              className="bg-[#2e2e2e] text-white px-6 py-3 rounded-none shadow hover:bg-[#444] transition"
             >
               Proceed to Payment
             </motion.button>

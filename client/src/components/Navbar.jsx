@@ -110,15 +110,12 @@ const Navbar = () => {
     show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
   }
 
-  // Show full links only if user is logged in
-  const links = user
-    ? [
-      { to: '/', label: 'Home', icon: <FaHome /> },
-      { to: '/menu', label: 'Menu', icon: <FaMugHot /> },
-      { to: '/contact', label: 'Contact', icon: <FaEnvelope /> },
-      { to: '/cart', label: 'Cart', icon: <FaShoppingCart />, badge: cart.length }
-    ]
-    : [{ to: '/', label: 'Home', icon: <FaHome /> }]
+  // Main links (Logo navigates to Home)
+  const links = [
+    { to: '/menu', label: 'Menu', icon: <FaMugHot /> },
+    { to: '/contact', label: 'Contact', icon: <FaEnvelope /> },
+    { to: '/cart', label: 'Cart', icon: <FaShoppingCart />, badge: cart.length },
+  ]
 
   return (
     <motion.header
@@ -128,9 +125,12 @@ const Navbar = () => {
       className="bg-[#f9f9f9] text-[#2e2e2e] sticky top-0 z-50 shadow-md"
     >
       <div className="max-w-7xl mx-auto px-6 py-8 flex items-center justify-between gap-4">
-        <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 text-[#2e2e2e]">
+        <NavLink
+          to="/"
+          className="text-2xl md:text-3xl font-bold flex items-center gap-2 text-[#2e2e2e] hover:opacity-80 transition"
+        >
           <FaCoffee /> BrewBlend
-        </h1>
+        </NavLink>
 
         {/* Desktop Menu */}
         <motion.div

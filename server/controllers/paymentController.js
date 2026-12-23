@@ -1,5 +1,88 @@
+import crypto from "crypto";
+import Razorpay from "razorpay";
 import Payment from "../models/paymentModel.js";
 import Order from "../models/orderModel.js";
+
+const getRazorpayClient = () =>
+  new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+
+// Create Razorpay order
+export const createRazorpayOrder = async (req, res) => {
+  try {
+    const amountInPaise = Math.round(Number(req.body.amount) * 100);
+    if (!amountInPaise || amountInPaise <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid payment amount" });
+    }
+
+    const razorpay = getRazorpayClient();
+    const order = await razorpay.orders.create({
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: `rcpt_${Date.now()}`,
+    });
+
+    res.status(200).json({ success: true, order });
+  } catch (error) {
+    console.error("Razorpay create order error:", error);
+    res.status(500).json({ success: false, message: error.message || "Failed to create Razorpay order" });
+  }
+};
+
+// Verify Razorpay payment & save Order + Payment
+export const verifyRazorpayPayment = async (req, res) => {
+  try {
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      orderPayload,
+      paymentPayload,
+    } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ success: false, message: "Missing Razorpay payment details" });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({ success: false, message: "Invalid payment signature" });
+    }
+
+    const order = await Order.create({
+      user: req.user._id,
+      items: orderPayload.items,
+      shippingAddress: orderPayload.shippingAddress,
+      paymentMethod: "razorpay",
+      totalPrice: orderPayload.totalPrice,
+      status: "pending",
+    });
+
+    const payment = await Payment.create({
+      order: order._id,
+      user: req.user._id,
+      amount: paymentPayload.amount,
+      gst: paymentPayload.gst,
+      deliveryFee: paymentPayload.deliveryFee,
+      totalPayable: paymentPayload.totalPayable,
+      method: "razorpay",
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      status: "paid",
+    });
+
+    res.status(201).json({ success: true, order, payment });
+  } catch (error) {
+    console.error("Razorpay verify error:", error);
+    res.status(500).json({ success: false, message: error.message || "Payment verification failed" });
+  }
+};
 
 // Create payment
 export const createPayment = async (req, res) => {

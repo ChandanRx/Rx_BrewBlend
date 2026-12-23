@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import ProductCard from "../components/CoffeeCard.jsx";
 import { motion } from "framer-motion";
 import CoffeeCard from "../components/CoffeeCard.jsx";
+import Loader from "../components/Loader.jsx";
+import { API_URL } from "../config/api";
 
 const CoffeePage = () => {
   const [coffees, setCoffees] = useState([]);
@@ -11,7 +13,7 @@ const CoffeePage = () => {
   useEffect(() => {
     const fetchCoffees = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/item"); // Replace with your API
+        const res = await fetch(`${API_URL}/api/item`); // Replace with your API
         if (!res.ok) throw new Error("Failed to fetch products");
 
         const data = await res.json();
@@ -32,7 +34,7 @@ const CoffeePage = () => {
   }, []);
 
   if (loading) {
-    return <p className="text-center mt-20 text-lg text-gray-500">Loading coffees...</p>;
+    return <Loader text="Loading coffees..." />;
   }
 
   if (error) {

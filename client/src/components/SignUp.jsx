@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { API_URL } from '../config/api';
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -11,6 +13,7 @@ const Signup = () => {
     profilePic: null,
     password: ""
   })
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,7 +48,7 @@ const Signup = () => {
       data.append('password', formData.password);
       if (formData.profilePic) data.append('profilePic', formData.profilePic);
 
-      const res = await fetch('https://rx-brewblend.onrender.com/api/user/signup', {
+      const res = await fetch(`${API_URL}/api/user/signup`, {
         method: 'POST',
         body: data, 
       });
@@ -77,7 +80,7 @@ const Signup = () => {
     >
       <motion.form
         onSubmit={handleSubmit}
-        className="bg-white p-8 rounded shadow-md w-full max-w-md"
+        className="bg-white p-8 rounded-none shadow-md w-full max-w-md"
         initial="hidden"
         animate="show"
         variants={containerVariants}
@@ -98,7 +101,7 @@ const Signup = () => {
           name='username'
           value={formData.username}
           onChange={handleChange}
-          className="w-full mb-4 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
+          className="w-full mb-4 px-4 py-2 border rounded-none focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
           required
           variants={itemVariants}
         />
@@ -109,7 +112,7 @@ const Signup = () => {
           placeholder="Email"
           value={formData.email}
           onChange={handleChange}
-          className="w-full mb-4 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
+          className="w-full mb-4 px-4 py-2 border rounded-none focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
           required
           variants={itemVariants}
         />
@@ -122,27 +125,36 @@ const Signup = () => {
             name='profilePic'
             accept="image/*"
             onChange={handleFileChange}
-            className="w-full border rounded px-2 py-1"
+            className="w-full border rounded-none px-2 py-1"
           />
         </motion.div>
 
-        <motion.input
-          type="password"
-          name='password'
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          className="w-full mb-4 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
-          required
-          variants={itemVariants}
-        />
+        <motion.div className="relative mb-4" variants={itemVariants}>
+          <input
+            type={showPassword ? "text" : "password"}
+            name='password'
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 pr-10 border rounded-none focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(prev => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#2e2e2e] transition"
+          >
+            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          </button>
+        </motion.div>
 
         <motion.button
           type="submit"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           disabled={loading}
-          className="w-full bg-[#2e2e2e] text-white py-2 rounded hover:bg-[#444] transition disabled:opacity-50"
+          className="w-full bg-[#2e2e2e] text-white py-2 rounded-none hover:bg-[#444] transition disabled:opacity-50"
           variants={itemVariants}
         >
           {loading ? 'Signing Up...' : 'Sign Up'}

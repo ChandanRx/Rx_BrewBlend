@@ -23,6 +23,24 @@ export const createDefaultAdmin = async () => {
   }
 };
 
+export const createDefaultDemoUser = async () => {
+  try {
+    const demoExists = await User.findOne({ email: "demo@brewblend.com" });
+    if (!demoExists) {
+      const hashedPassword = await bcryptjs.hash("demo123", 10);
+      await User.create({
+        username: "Demo User",
+        email: "demo@brewblend.com",
+        password: hashedPassword,
+        role: "user",
+      });
+      console.log("✅ Default demo user created: demo@brewblend.com / demo123");
+    }
+  } catch (err) {
+    console.error("Error creating demo user:", err);
+  }
+};
+
 export const signUp = async (req, res) => {
   const { username, email, password } = req.body;
   try {
@@ -142,6 +160,54 @@ export const editProfile = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const addAddress = async (req, res) => {
+  try {
+    const { label = "Home", name, phone, street, city, pin } = req.body;
+    if (!name || !phone || !street || !city || !pin) {
+      return res.status(400).json({ success: false, message: "All address fields are required" });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    user.addresses.push({ label, name, phone, street, city, pin });
+    await user.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Address saved successfully",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    console.error("Add address error:", error);
+    res.status(500).json({ success: false, message: "Failed to save address" });
+  }
+};
+
+export const deleteAddress = async (req, res) => {
+  try {
+    const { addressId } = req.params;
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    user.addresses = user.addresses.filter((a) => a._id.toString() !== addressId);
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Address removed",
+      addresses: user.addresses,
+    });
+  } catch (error) {
+    console.error("Delete address error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete address" });
   }
 };
 

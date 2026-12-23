@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { API_URL } from '../config/api';
 
 const SignIn = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/";
   const [formData, setFormData] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,21 +28,17 @@ const SignIn = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const loginWithCredentials = async (credentials) => {
     setLoading(true);
     setError("");
 
-
-
     try {
-      const res = await fetch("https://rx-brewblend.onrender.com/api/user/signin", {
+      const res = await fetch(`${API_URL}/api/user/signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(credentials),
         credentials: "include"
       });
-
 
       const data = await res.json();
 
@@ -49,18 +50,21 @@ const SignIn = () => {
 
       // Save token or user info in localStorage
       localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.user.id)
+      localStorage.setItem("userId", data.user.id);
       localStorage.setItem("user", JSON.stringify(data.user));
       window.dispatchEvent(new Event("authChanged"));
-      navigate("/");
-      // window.reload()
-
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       console.error(err);
       setError("Server error, please try again later");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await loginWithCredentials(formData);
   };
 
   return (
@@ -72,7 +76,7 @@ const SignIn = () => {
     >
       <motion.form
         onSubmit={handleSubmit}
-        className="bg-white p-8 rounded shadow-md w-full max-w-md"
+        className="bg-white p-8 rounded-none shadow-md w-full max-w-md"
         initial="hidden"
         animate="show"
         variants={containerVariants}
@@ -89,32 +93,45 @@ const SignIn = () => {
           placeholder="Email"
           value={formData.email}
           onChange={handleChange}
-          className="w-full mb-4 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
+          className="w-full mb-4 px-4 py-2 border rounded-none focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
           required
           variants={itemVariants}
         />
 
-        <motion.input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          className="w-full mb-6 px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
-          required
-          variants={itemVariants}
-        />
+        <motion.div className="relative mb-6" variants={itemVariants}>
+          <input
+            type={showPassword ? "text" : "password"}
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 pr-10 border rounded-none focus:outline-none focus:ring-2 focus:ring-[#2e2e2e]"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(prev => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#2e2e2e] transition"
+          >
+            {showPassword ? <FaEyeSlash /> : <FaEye />}
+          </button>
+        </motion.div>
 
         <motion.button
           type="submit"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           disabled={loading}
-          className="w-full bg-[#2e2e2e] text-white py-2 rounded hover:bg-[#444] transition disabled:opacity-50"
+          className="w-full bg-[#2e2e2e] text-white py-2 rounded-none hover:bg-[#444] transition disabled:opacity-50"
           variants={itemVariants}
         >
           {loading ? "Logging in..." : "Login"}
         </motion.button>
+
+        <motion.p className="text-center text-xs text-gray-500 mt-3" variants={itemVariants}>
+          Demo: demo@brewblend.com / demo123
+        </motion.p>
 
         <motion.p className="text-center text-sm text-gray-600 mt-4" variants={itemVariants}>
           Don’t have an account?{" "}

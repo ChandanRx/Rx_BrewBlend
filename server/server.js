@@ -10,7 +10,7 @@ import cartRoutes from "./routes/cartRoutes.js";
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 
-import { createDefaultAdmin } from './controllers/userController.js'
+import { createDefaultAdmin, createDefaultDemoUser } from './controllers/userController.js'
 const app = express()
 let PORT = process.env.PORT || 7000;
 
@@ -18,7 +18,7 @@ app.use(express.json())
 app.use(cookieParser());
 
 app.use(cors({
-    origin: "https://brewblend.vercel.app",
+    origin: [process.env.CLIENT_URL || "http://localhost:5173", "https://brewblend.vercel.app"],
     credentials: true
 }))
 app.use("/api/user", userRouter)
@@ -29,6 +29,7 @@ app.use("/api/cart", cartRoutes)
 
 dbconnect().then(() => {
     createDefaultAdmin()
+    createDefaultDemoUser()
     app.listen(PORT, () => {
         console.log(`server is listening at http://localhost:${PORT}`);
     })

@@ -17,68 +17,58 @@ import Dashboard from "../components/Dashboard";
 import AdminRoute from "./adminRoutes";
 import UserRoute from "./userRoutes";
 
-// ✅ Check if user is logged in
-const isLoggedIn = () => localStorage.getItem("token");
+// ✅ Dynamic auth guard for checkout/account routes
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem("token");
+  return token ? children : <Navigate to="/signin" state={{ from: "/cart/payment" }} replace />;
+};
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
-      // ✅ Public routes
+      // ✅ Public routes (browsing menu, about, contact, auth)
       { path: "/", element: <Home /> },
       { path: "/signin", element: <SignIn /> },
       { path: "/signup", element: <Signup /> },
+      { path: "/menu", element: <Menu /> },
+      { path: "/menu/tea", element: <TeaPage /> },
+      { path: "/menu/coffee", element: <CoffeePage /> },
+      { path: "/menu/bakery", element: <BakeryPage /> },
+      { path: "/about", element: <About /> },
+      { path: "/contact", element: <Contact /> },
+      { path: "/auth", element: <Auth /> },
 
-      // ✅ All other routes require login — if not logged in → redirect to Home
+      // ✅ Protected routes (account & ordering)
       {
         path: "/profile",
-        element: isLoggedIn() ? (
+        element: (
           <UserRoute>
             <Profile />
           </UserRoute>
-        ) : (
-          <Navigate to="/" />
         ),
       },
       {
         path: "/cart",
-        element: isLoggedIn() ? <Cart /> : <Navigate to="/" />,
+        element: <Cart />,
       },
       {
         path: "/cart/payment",
-        element: isLoggedIn() ? <Payment /> : <Navigate to="/" />,
+        element: (
+          <ProtectedRoute>
+            <Payment />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/dashboard",
-        element: isLoggedIn() ? (
+        element: (
           <AdminRoute>
             <Dashboard />
           </AdminRoute>
-        ) : (
-          <Navigate to="/" />
         ),
       },
-
-      // ✅ Menu pages (protected)
-      { path: "/menu", element: isLoggedIn() ? <Menu /> : <Navigate to="/signin" /> },
-      {
-        path: "/menu/tea",
-        element: isLoggedIn() ? <TeaPage /> : <Navigate to="/" />,
-      },
-      {
-        path: "/menu/coffee",
-        element: isLoggedIn() ? <CoffeePage /> : <Navigate to="/" />,
-      },
-      {
-        path: "/menu/bakery",
-        element: isLoggedIn() ? <BakeryPage /> : <Navigate to="/" />,
-      },
-
-      // ✅ Other pages (protected)
-      { path: "/about", element: isLoggedIn() ? <About /> : <Navigate to="/" /> },
-      { path: "/contact", element: isLoggedIn() ? <Contact /> : <Navigate to="/" /> },
-      { path: "/auth", element: isLoggedIn() ? <Auth /> : <Navigate to="/" /> },
 
       // ✅ Catch-all route (redirect unknown URLs to Home)
       { path: "*", element: <Navigate to="/" /> },

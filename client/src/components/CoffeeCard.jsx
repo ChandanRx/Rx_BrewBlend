@@ -18,7 +18,7 @@ const CoffeeCard = ({ _id, name, image, price }) => {
   const [added, setAdded] = useState(false);
 
   const handleAddToCart = () => {
-    addToCart({ _id, name, image, price }); // ✅ Use _id from props
+    addToCart({ _id, name, image, price }); // ✅ Works for both guest & logged-in users
     toast.success(`${name} added to cart! ✔`);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
@@ -30,7 +30,7 @@ const CoffeeCard = ({ _id, name, image, price }) => {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true }}
-      className="bg-white rounded-md overflow-hidden shadow-md relative border border-[#e5e5e5] transition-all duration-300"
+      className="bg-white rounded-none overflow-hidden shadow-md relative border border-[#e5e5e5] transition-all duration-300"
     >
       {/* Image Container */}
       <div className="w-full aspect-square relative overflow-hidden">
@@ -41,7 +41,7 @@ const CoffeeCard = ({ _id, name, image, price }) => {
         />
 
         {/* Floating Name & Price */}
-        <div className="absolute bottom-3 left-3 bg-black bg-opacity-40 text-white rounded-md px-3 py-1 flex flex-col space-y-0.5">
+        <div className="absolute bottom-3 left-3 bg-black bg-opacity-40 text-white rounded-none px-3 py-1 flex flex-col space-y-0.5">
           <h3 className="text-sm font-semibold">{name}</h3>
           <p className="text-xs">₹{price}</p>
         </div>
@@ -50,7 +50,7 @@ const CoffeeCard = ({ _id, name, image, price }) => {
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={handleAddToCart}
-          className="absolute bottom-3 right-3 bg-black bg-opacity-60 text-white rounded-full w-9 h-9 flex items-center justify-center text-lg shadow-md hover:opacity-80 transition-all duration-300"
+          className="absolute bottom-3 right-3 bg-black bg-opacity-60 text-white rounded-none w-9 h-9 flex items-center justify-center text-lg shadow-md hover:opacity-80 transition-all duration-300"
         >
           <AnimatePresence mode="wait">
             {added ? (

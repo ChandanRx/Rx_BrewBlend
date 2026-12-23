@@ -15,6 +15,8 @@ const paymentSchema = mongoose.Schema({
   upiDetails: {
     upiId: String,
   },
+  razorpayOrderId: String,
+  razorpayPaymentId: String,
   status: { type: String, default: "paid" }, // paid, failed
 }, { timestamps: true });
 

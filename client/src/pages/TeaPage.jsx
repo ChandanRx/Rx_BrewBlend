@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import ProductCard from "../components/CoffeeCard.jsx";
 import { motion } from "framer-motion";
 import CoffeeCard from "../components/CoffeeCard.jsx";
+import Loader from "../components/Loader.jsx";
+import { API_URL } from "../config/api";
 
 const TeaPage = () => {
   const [teas, setTeas] = useState([]);
@@ -11,7 +13,7 @@ const TeaPage = () => {
   useEffect(() => {
     const fetchTeas = async () => {
       try {
-        const res = await fetch("https://rx-brewblend.onrender.com/api/item"); // Replace with your API
+        const res = await fetch(`${API_URL}/api/item`); // Replace with your API
         if (!res.ok) throw new Error("Failed to fetch products");
 
         const data = await res.json();
@@ -30,7 +32,7 @@ const TeaPage = () => {
   }, []);
 
   if (loading) {
-    return <p className="text-center mt-20 text-lg text-gray-500">Loading teas...</p>;
+    return <Loader text="Loading teas..." />;
   }
 
   if (error) {

@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { FaUserCircle, FaSignOutAlt, FaEye, FaExclamationCircle, FaPlus } from "react-icons/fa";
+import { FaUserCircle, FaSignOutAlt, FaPlus, FaMapMarkerAlt, FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import Loader from "./Loader";
+import AddressModal from "./AddressModal";
+import { API_URL } from "../config/api";
 
 const Profile = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [addresses, setAddresses] = useState([]);
+  const [showAddressModal, setShowAddressModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -23,7 +29,7 @@ const Profile = () => {
           return;
         }
 
-        const res = await fetch(`https://rx-brewblend.onrender.com/api/user/profile/${userId}`, {
+        const res = await fetch(`${API_URL}/api/user/profile/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -45,6 +51,7 @@ const Profile = () => {
         if (!res.ok) throw new Error(data.message || "Failed to fetch profile");
 
         setUser(data.user);
+        setAddresses(data.user?.addresses || []);
         setOrders(data.orders || []);
         setPayments(data.payments || []);
         setLoading(false);
@@ -61,13 +68,29 @@ const Profile = () => {
     fetchProfileData();
   }, []);
 
+  const handleDeleteAddress = async (addressId) => {
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${API_URL}/api/user/addresses/${addressId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || "Failed to delete");
+      setAddresses(data.addresses);
+      toast.success("Address removed");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
     navigate("/signin");
   };
 
-  if (loading) return <p className="text-center mt-20 text-gray-600">Loading profile...</p>;
+  if (loading) return <Loader text="Loading profile..." />;
   if (error) return <p className="text-center mt-20 text-red-500">{error}</p>;
 
   console.log(user);
@@ -82,7 +105,7 @@ const Profile = () => {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-white rounded-2xl shadow-md p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-12 relative"
+          className="bg-white rounded-none shadow-md p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-12 relative"
         >
           {user?.profilePic ? (
             <img
@@ -110,13 +133,63 @@ const Profile = () => {
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={() => navigate("/menu")}
-                className="flex items-center gap-2 bg-gray-100 text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-200 transition ml-auto sm:absolute sm:bottom-0 sm:right-0 mt-4 sm:mt-0"
+                className="flex items-center gap-2 bg-gray-100 text-gray-900 px-4 py-2 rounded-none hover:bg-gray-200 transition ml-auto sm:absolute sm:bottom-0 sm:right-0 mt-4 sm:mt-0"
               >
                 <FaPlus /> New Order
               </motion.button>
             </div>
           </div>
         </motion.div>
+
+        {/* Saved Addresses */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-2xl font-semibold flex items-center gap-2">
+              <FaMapMarkerAlt className="text-[#2e2e2e]" /> Saved Addresses
+            </h3>
+            <button
+              onClick={() => setShowAddressModal(true)}
+              className="flex items-center gap-1.5 bg-[#2e2e2e] text-white text-sm px-4 py-2 rounded-none hover:bg-[#444] transition"
+            >
+              <FaPlus /> Add Address
+            </button>
+          </div>
+
+          {addresses.length === 0 ? (
+            <div className="bg-white p-6 rounded-none shadow text-center text-gray-500">
+              No saved addresses yet. Click &quot;Add Address&quot; to save one for faster checkout.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {addresses.map((addr) => (
+                <div
+                  key={addr._id}
+                  className="bg-white p-4 rounded-none shadow border border-gray-200 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-none bg-gray-100 text-[#2e2e2e]">
+                        {addr.label || "Home"}
+                      </span>
+                      <button
+                        onClick={() => handleDeleteAddress(addr._id)}
+                        className="text-gray-400 hover:text-red-600 transition text-sm"
+                        title="Delete address"
+                      >
+                        <FaTrash />
+                      </button>
+                    </div>
+                    <p className="font-semibold text-[#2e2e2e]">{addr.name}</p>
+                    <p className="text-xs text-gray-500 mb-1">{addr.phone}</p>
+                    <p className="text-sm text-gray-600">
+                      {addr.street}, {addr.city} - {addr.pin}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Orders & Payments */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -134,7 +207,7 @@ const Profile = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="bg-white p-4 rounded-lg shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                    className="bg-white p-4 rounded-none shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                   >
                     <div>
                       <p className="font-medium">Order ID: {order._id}</p>
@@ -173,7 +246,7 @@ const Profile = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="bg-white p-4 rounded-lg shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                    className="bg-white p-4 rounded-none shadow flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                   >
                     <div>
                       <p className="font-medium">Payment ID: {pay._id}</p>
@@ -201,6 +274,11 @@ const Profile = () => {
           </div>
         </div>
       </div>
+      <AddressModal
+        isOpen={showAddressModal}
+        onClose={() => setShowAddressModal(false)}
+        onSaved={(updatedAddresses) => setAddresses(updatedAddresses)}
+      />
     </section>
   );
 };

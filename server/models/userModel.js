@@ -24,6 +24,17 @@ const userSchema = new mongoose.Schema({
       ref: "Payment",
     },
   ],
+
+  addresses: [
+    {
+      label: { type: String, default: "Home" },
+      name: String,
+      phone: String,
+      street: String,
+      city: String,
+      pin: String,
+    },
+  ],
 }, { timestamps: true });
 
 const User = mongoose.model("User", userSchema);

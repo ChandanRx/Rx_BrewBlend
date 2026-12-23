@@ -5,7 +5,8 @@ import Product from "../models/itemsModel.js";
 export const addToCart = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { _id, name, price, image } = req.body; // frontend sends product details
+    const { _id, name, price, image, qty = 1 } = req.body; // frontend sends product details
+    const addQty = Math.max(1, Number(qty) || 1);
 
     if (!_id) return res.status(400).json({ success: false, message: "Product ID is required" });
 
@@ -17,9 +18,9 @@ export const addToCart = async (req, res) => {
     const existingItem = cart.items.find((i) => i.product.toString() === _id);
 
     if (existingItem) {
-      existingItem.qty += 1; // increment quantity
+      existingItem.qty += addQty; // increment quantity
     } else {
-      cart.items.push({ product: _id, name, price, image, qty: 1 });
+      cart.items.push({ product: _id, name, price, image, qty: addQty });
     }
 
     await cart.save();

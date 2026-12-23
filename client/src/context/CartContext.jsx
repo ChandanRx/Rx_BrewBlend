@@ -1,10 +1,21 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { API_URL } from "../config/api";
 
 const CartContext = createContext();
 
+const GUEST_CART_KEY = "guest_cart";
+
+const readGuestCart = () => {
+  try {
+    return JSON.parse(localStorage.getItem(GUEST_CART_KEY) || "[]");
+  } catch {
+    return [];
+  }
+};
+
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
-  const token = localStorage.getItem("token");
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [cart, setCart] = useState(() => (localStorage.getItem("token") ? [] : readGuestCart()));
 
   // 🔹 Normalize cart items to always have product object
   const normalizeCart = (cartItems) =>
@@ -21,15 +32,11 @@ export const CartProvider = ({ children }) => {
       };
     });
 
-  // 🔹 Fetch cart on load
-  useEffect(() => {
-    if (token) getCart();
-  }, [token]);
-
-  const getCart = async () => {
+  const getCart = async (authToken = token) => {
+    if (!authToken) return;
     try {
-      const res = await fetch("https://rx-brewblend.onrender.com/api/cart", {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await fetch(`${API_URL}/api/cart`, {
+        headers: { Authorization: `Bearer ${authToken}` },
       });
       const data = await res.json();
       setCart(normalizeCart(data.cart));
@@ -38,10 +45,90 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  // 🔹 Add item
-  const addToCart = async (item) => {
+  // 🔹 Merge guest cart into user's backend cart after login
+  const syncGuestCartToServer = async (authToken) => {
+    const guestItems = readGuestCart();
+    if (!guestItems.length) {
+      await getCart(authToken);
+      return;
+    }
+
     try {
-      const res = await fetch("https://rx-brewblend.onrender.com/api/cart/add", {
+      for (const item of guestItems) {
+        const p = item.product || {};
+        await fetch(`${API_URL}/api/cart/add`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({
+            _id: p._id,
+            name: p.itemName,
+            price: p.price,
+            image: p.photo,
+            qty: item.qty || 1,
+          }),
+        });
+      }
+      localStorage.removeItem(GUEST_CART_KEY);
+    } catch (err) {
+      console.error("Sync guest cart error:", err);
+    }
+
+    await getCart(authToken);
+  };
+
+  // 🔹 Sync token on login/logout
+  useEffect(() => {
+    const syncAuth = () => {
+      const currentToken = localStorage.getItem("token");
+      setToken(currentToken);
+      if (currentToken) {
+        syncGuestCartToServer(currentToken);
+      } else {
+        setCart(readGuestCart());
+      }
+    };
+
+    window.addEventListener("authChanged", syncAuth);
+    return () => window.removeEventListener("authChanged", syncAuth);
+  }, []);
+
+  // 🔹 Fetch cart on initial load if logged in
+  useEffect(() => {
+    if (token) getCart(token);
+  }, []);
+
+  // 🔹 Add item (guest -> localStorage, logged-in -> backend)
+  const addToCart = async (item) => {
+    if (!token) {
+      setCart((prevCart) => {
+        const existing = prevCart.find((i) => i.product._id === item._id);
+        const updated = existing
+          ? prevCart.map((i) =>
+              i.product._id === item._id ? { ...i, qty: i.qty + 1 } : i
+            )
+          : [
+              ...prevCart,
+              {
+                product: {
+                  _id: item._id,
+                  itemName: item.name,
+                  price: item.price,
+                  photo: item.image,
+                },
+                qty: 1,
+              },
+            ];
+        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(updated));
+        return updated;
+      });
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/api/cart/add`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -63,12 +150,18 @@ export const CartProvider = ({ children }) => {
 
   // 🔹 Remove single item
   const removeFromCart = async (productId) => {
+    setCart((prevCart) => {
+      const updated = prevCart.filter((item) => item.product._id !== productId);
+      if (!token) {
+        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(updated));
+      }
+      return updated;
+    });
 
-    setCart(prevCart => prevCart.filter(item => item.product._id !== productId));
+    if (!token) return;
 
     try {
-      // 🛰️ 2️⃣ Then sync with backend (in background)
-      const res = await fetch(`https://rx-brewblend.onrender.com/api/cart/remove/${productId}`, {
+      await fetch(`${API_URL}/api/cart/remove/${productId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -81,15 +174,19 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-
   // 🔹 Clear entire cart
   const clearCart = async () => {
+    if (!token) {
+      localStorage.removeItem(GUEST_CART_KEY);
+      setCart([]);
+      return;
+    }
+
     try {
-      const res = await fetch("https://rx-brewblend.onrender.com/api/cart/clear", {
+      await fetch(`${API_URL}/api/cart/clear`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
       setCart([]);
     } catch (err) {
       console.error(err);

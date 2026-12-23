@@ -4,6 +4,8 @@ import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
 import toast, { Toaster } from "react-hot-toast";
 import CoffeeCard from "../components/CoffeeCard";
+import Loader from "../components/Loader";
+import { API_URL } from "../config/api";
 import { useNavigate } from "react-router-dom";
 
 const container = {
@@ -37,7 +39,7 @@ const Menu = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       try {
-        const res = await fetch("https://rx-brewblend.onrender.com/api/item");
+        const res = await fetch(`${API_URL}/api/item`);
         const data = await res.json();
 
         if (!res.ok) throw new Error(data.message || "Failed to fetch items");
@@ -68,14 +70,7 @@ const Menu = () => {
     fetchMenu();
   }, []);
 
-  if (loading)
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <p className="text-lg font-medium text-gray-600 animate-pulse">
-          Loading menu...
-        </p>
-      </div>
-    );
+  if (loading) return <Loader text="Loading menu..." />;
 
   return (
     <motion.section
@@ -141,7 +136,7 @@ const Menu = () => {
                       image={
                         item.photo?.startsWith("http")
                           ? item.photo
-                          : `https://rx-brewblend.onrender.com/${item.photo}`
+                          : `${API_URL}/${item.photo}`
                       }
                     />
                   </motion.div>

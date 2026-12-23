@@ -14,6 +14,7 @@ const orderSchema = mongoose.Schema(
     ],
     shippingAddress: {
       name: String,
+      phone: String,
       street: String,
       city: String,
       pin: String,
