@@ -7,7 +7,6 @@ import { API_URL } from '../config/api';
 const SignIn = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/";
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,7 +52,9 @@ const SignIn = () => {
       localStorage.setItem("userId", data.user.id);
       localStorage.setItem("user", JSON.stringify(data.user));
       window.dispatchEvent(new Event("authChanged"));
-      navigate(redirectTo, { replace: true });
+      const destination =
+        location.state?.from || (data.user?.role === "admin" ? "/dashboard" : "/");
+      navigate(destination, { replace: true });
     } catch (err) {
       console.error(err);
       setError("Server error, please try again later");

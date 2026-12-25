@@ -21,6 +21,11 @@ const orderSchema = mongoose.Schema(
     },
     paymentMethod: { type: String, required: true },
     totalPrice: { type: Number, required: true },
+    deliveryPartner: {
+      name: { type: String, default: "Rahul Sharma" },
+      phone: { type: String, default: "+91 98765 43210" },
+      vehicle: { type: String, default: "GJ-01-BB-4821" },
+    },
     status: {
       type: String,
       enum: ["pending", "preparing", "shipped", "delivered", "cancelled"],

@@ -20,18 +20,13 @@ export const isAuth = async (req, res, next) => {
 
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    // decoded should have: { id: user._id }
-    console.log(decoded);
-    
+
     const user = await User.findById(decoded.userId).select("-password");
     if (!user) {
       return res
         .status(401)
         .json({ success: false, message: "User not found for this token" });
     }
-
-    console.log(user);
-    
 
     req.user = user;
     next();
@@ -47,16 +42,15 @@ export const isAuth = async (req, res, next) => {
 
 
 export const adminOnly = (req, res, next) => {
-    try {
-        if (req.user.role != "admin") {
-            console.log(req.user);
-            return res.status(404).json({ message: "access denied" })
-        }
-        next()
-    } catch (error) {
-        console.log(error);
-
+  try {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ success: false, message: "Access denied" });
     }
-}
+    next();
+  } catch (error) {
+    console.error("Admin check error:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 
 

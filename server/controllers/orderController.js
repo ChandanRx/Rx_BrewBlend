@@ -50,8 +50,9 @@ export const getOrdersByUserId = async (req, res) => {
 export const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find({})
-      .populate("user", "name email")
-      .populate("items.product", "itemName price photo");
+      .populate("user", "username email")
+      .populate("items.product", "itemName price photo")
+      .sort({ createdAt: -1 });
     res.json({ success: true, orders });
   } catch (error) {
     console.error("Admin Get All Orders Error:", error);
@@ -81,6 +82,35 @@ export const updateOrderStatus = async (req, res) => {
     res.json({ success: true, order });
   } catch (error) {
     console.error("Update Order Status Error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Admin: assign or update delivery partner
+export const assignDeliveryPartner = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { name, phone, vehicle } = req.body;
+
+    if (!name || !phone) {
+      return res.status(400).json({ success: false, message: "Rider name and phone are required" });
+    }
+
+    const order = await Order.findByIdAndUpdate(
+      orderId,
+      { deliveryPartner: { name, phone, vehicle: vehicle || "GJ-01-BB-4821" } },
+      { new: true }
+    )
+      .populate("user", "username email")
+      .populate("items.product", "itemName price photo");
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    res.json({ success: true, order });
+  } catch (error) {
+    console.error("Assign Delivery Partner Error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

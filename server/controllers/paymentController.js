@@ -139,11 +139,10 @@ export const getPaymentsByUserId = async (req, res) => {
 export const getAllPayments = async (req, res) => {
   try {
     const payments = await Payment.find({})
-      .populate("user", "name email")
-      .populate("order");
+      .populate("user", "username email")
+      .populate("order")
+      .sort({ createdAt: -1 });
     res.json({ success: true, payments });
-    // console.log(payments);
-    
   } catch (error) {
     console.error("Admin Get All Payments Error:", error);
     res.status(500).json({ success: false, message: error.message });

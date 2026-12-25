@@ -7,16 +7,20 @@ import Payment from "../models/paymentModel.js";
 
 export const createDefaultAdmin = async () => {
   try {
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminEmail || !adminPassword) return;
+
     const adminExists = await User.findOne({ role: "admin" });
     if (!adminExists) {
-      const hashedPassword = await bcryptjs.hash("admin123", 10);
+      const hashedPassword = await bcryptjs.hash(adminPassword, 10);
       await User.create({
         username: "Main Admin",
-        email: "admin@brewblend.com",
+        email: adminEmail,
         password: hashedPassword,
         role: "admin",
       });
-      console.log("✅ Default admin created: admin@brewblend.com / admin123");
+      console.log(`✅ Default admin created: ${adminEmail}`);
     }
   } catch (err) {
     console.error("Error creating admin:", err);

@@ -1,55 +1,77 @@
-# BrewBlend Coffee Shop☕
+# ☕ BrewBlend Coffee Shop
 
-A modern, responsive café web app where users can browse menu items, place orders, manage cart, and make payments. Built with **React**, **Tailwind CSS**, **Framer Motion**, and **Node.js/Express** backend (MongoDB).
+A modern, full-stack café ordering & management web application with a Zomato-style guest browsing & cart flow, **Razorpay** online checkout, saved delivery addresses, **Leaflet** live order tracking, and a complete **Admin Dashboard**.
 
 ---
 
-## 🌟 Features
+## 🌟 Key Features
 
-- **User Authentication:** SignUp/SignIn, JWT-based auth.  
-- **Role-Based Access:** Admin & User routes.  
-- **Menu Browsing:** Coffee, Tea, Bakery categories.  
-- **Cart Management:** Add/remove items, quantity updates, total calculation.  
-- **Payments:** Secure payment page.  
-- **User Profile:** Personal info & order history.  
-- **Admin Dashboard:** Manage products & orders.  
-- **Location Detection:** Auto-detect city with Geolocation API.  
-- **Interactive Animations:** Smooth effects using Framer Motion.  
-- **Notifications:** Stylish toasts with **Sonner**.  
-- **Responsive Design:** Mobile, tablet, and desktop-ready.  
+- **Zomato-Style Guest Flow:** Browse Home, Menu (`Coffee`, `Tea`, `Bakery`), and add/manage items in Cart without logging in — guest cart automatically syncs to the user's account upon Sign In.
+- **Authentication & Role-Based Access:** JWT-based Sign Up / Sign In (with password visibility toggle, demo user hint, and `AdminRoute` / `UserRoute` guards).
+- **Smart Checkout & Razorpay Integration:**
+  - 2-column checkout with item summary, GST (18%), and delivery fee breakdown.
+  - **Pay Online (Razorpay)** with HMAC-SHA256 backend signature verification, plus **Cash on Delivery (COD)**.
+  - **Saved Addresses** popup modal synced to User Profile + **Current Location Detector** (Geolocation + OpenStreetMap Nominatim) + City/Pin Code dropdowns.
+- **Live Map Order Tracker:** Interactive **Leaflet** map showing BrewBlend Kitchen, delivery route, moving rider marker, live ETA/distance, 4-step status progress, and assigned delivery partner contact details.
+- **Admin Dashboard (`/dashboard`):**
+  - KPI cards (Total Revenue, Today's Revenue, Total Orders, Total Payments) & collapsible **Recharts** analytics.
+  - Product management (Add, Edit modal, Delete, Category filter).
+  - Orders management with live search, status filter pills, status updates, and **Delivery Boy assignment**.
+  - Payments ledger with amount breakdown and Razorpay Payment/Order IDs.
 
 ---
 
 ## 🛠 Tech Stack
 
-**Frontend:**  
-React JS | Tailwind CSS | Framer Motion | React Router DOM | Sonner | React Icons  
-
-**Backend (Optional):**  
-Node.js | Express.js | MongoDB | JWT Authentication  
-
-**Other Tools:**  
-OpenStreetMap API
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, Vite, Tailwind CSS, Framer Motion, React Router, Leaflet, Recharts, Sonner |
+| **Backend** | Node.js, Express 5, MongoDB (Mongoose), JWT, Bcryptjs, Multer, Cloudinary, Razorpay |
+| **Maps & Geo** | Leaflet + OpenStreetMap / Nominatim Reverse Geocoding |
 
 ---
 
 ## 📸 Screenshots
 
-### Home Page
-<img width="1920" height="1862" alt="screencapture-localhost-5173-2025-10-25-00_39_14" src="https://github.com/user-attachments/assets/a0b2421a-58a2-4b2d-a72e-5c47843900e5" />
+### Customer Experience
+| Home Page | Menu Page |
+| :---: | :---: |
+| ![Home Page](./screenshots/home.png) | ![Menu Page](./screenshots/menu.png) |
 
+| Sign In | Cart |
+| :---: | :---: |
+| ![Sign In Page](./screenshots/signin.png) | ![Cart Page](./screenshots/cart.png) |
 
-### Menu Page
-<img width="1920" height="2181" alt="screencapture-localhost-5173-menu-2025-10-25-00_39_54" src="https://github.com/user-attachments/assets/fdb9cdc3-75d1-4313-afa8-ff1729e8a354" />
-
-### Cart Page
-![Cart](./screenshots/cart.png)
-
-### Payment
-<img width="1920" height="1616" alt="screencapture-localhost-5173-menu-coffee-2025-10-24-10_20_13" src="https://github.com/user-attachments/assets/a912e29e-c354-4ffd-bb36-f59ae72645eb" />
-
+---
 
 ### Admin Dashboard
-<img width="1920" height="3417" alt="screencapture-localhost-5173-dashboard-2025-10-25-00_48_14" src="https://github.com/user-attachments/assets/d4aa82e6-bbb6-423f-b1d0-47b4890c32df" />
+| KPIs, Analytics & Manage Products |
+| :---: |
+| ![Admin Dashboard Overview](./screenshots/dashboard-top.png) |
 
+| Recent Orders & Delivery Boy Assignment | Payments & Razorpay IDs |
+| :---: | :---: |
+| ![Admin Orders Table](./screenshots/dashboard-orders.png) | ![Admin Payments Table](./screenshots/dashboard-payments.png) |
 
+---
+
+## 🚀 Local Setup
+
+1. **Install dependencies:**
+   ```bash
+   cd server && npm install
+   cd ../client && npm install
+   ```
+
+2. **Configure environment variables:**
+   - `server/.env`: `PORT`, `MONGO_URL`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLIENT_URL`
+   - `client/.env`: `VITE_API_URL`, `VITE_RAZORPAY_KEY_ID`
+
+3. **Run both servers:**
+   ```bash
+   # Terminal 1 (Backend)
+   cd server && npm start
+
+   # Terminal 2 (Frontend)
+   cd client && npm run dev -- --port 5173 --strictPort
+   ```

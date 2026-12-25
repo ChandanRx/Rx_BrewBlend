@@ -7,6 +7,11 @@ const UserRoute = ({ children }) => {
 
   try {
     const decoded = decodeJwt(token);
+    if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+      localStorage.removeItem("token");
+      window.dispatchEvent(new Event("authChanged"));
+      return <Navigate to="/signin" replace />;
+    }
     if (decoded.role === "user") {
       return children;
     } else {

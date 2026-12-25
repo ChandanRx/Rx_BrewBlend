@@ -110,12 +110,16 @@ const Navbar = () => {
     show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
   }
 
-  // Main links (Logo navigates to Home)
-  const links = [
-    { to: '/menu', label: 'Menu', icon: <FaMugHot /> },
-    { to: '/contact', label: 'Contact', icon: <FaEnvelope /> },
-    { to: '/cart', label: 'Cart', icon: <FaShoppingCart />, badge: cart.length },
-  ]
+  const isAdmin = user?.role === 'admin';
+
+  // Admin sees only Dashboard; Guests & Users see Menu, Contact, Cart
+  const links = isAdmin
+    ? [{ to: '/dashboard', label: 'Dashboard', icon: <RiAdminFill className="h-5 w-5" /> }]
+    : [
+        { to: '/menu', label: 'Menu', icon: <FaMugHot /> },
+        { to: '/contact', label: 'Contact', icon: <FaEnvelope /> },
+        { to: '/cart', label: 'Cart', icon: <FaShoppingCart />, badge: cart.length },
+      ]
 
   return (
     <motion.header
@@ -158,31 +162,35 @@ const Navbar = () => {
             </motion.div>
           ))}
 
-          {/* Detect Location (clickable) */}
-          <motion.div
-            variants={itemVariants}
-            onClick={detectLocation}
-            className="flex items-center gap-1 py-1 px-2 rounded-md cursor-pointer hover:bg-gray-50 transition select-none"
-            title="Click to re-detect your location"
-          >
-            <FaMapMarkerAlt className="text-gray-700" />
-            {loadingLocation ? (
-              <span className="text-sm text-gray-500">Detecting...</span>
-            ) : (
-              <span>{city}</span>
-            )}
-          </motion.div>
+          {/* Detect Location (only for guests & customers) */}
+          {!isAdmin && (
+            <motion.div
+              variants={itemVariants}
+              onClick={detectLocation}
+              className="flex items-center gap-1 py-1 px-2 rounded-md cursor-pointer hover:bg-gray-50 transition select-none"
+              title="Click to re-detect your location"
+            >
+              <FaMapMarkerAlt className="text-gray-700" />
+              {loadingLocation ? (
+                <span className="text-sm text-gray-500">Detecting...</span>
+              ) : (
+                <span>{city}</span>
+              )}
+            </motion.div>
+          )}
 
           {user && (
             <>
-              <motion.div variants={itemVariants}>
-                <NavLink
-                  to={user.role === 'admin' ? '/dashboard' : '/profile'}
-                  className="flex items-center gap-1 hover:text-[#4b4b4b] transition"
-                >
-                  {user.role === 'admin' ? <RiAdminFill className='h-5 w-5' /> : <FaUser />}
-                </NavLink>
-              </motion.div>
+              {!isAdmin && (
+                <motion.div variants={itemVariants}>
+                  <NavLink
+                    to="/profile"
+                    className="flex items-center gap-1 hover:text-[#4b4b4b] transition"
+                  >
+                    <FaUser />
+                  </NavLink>
+                </motion.div>
+              )}
               <motion.div variants={itemVariants}>
                 <button
                   onClick={handleLogout}
@@ -238,26 +246,30 @@ const Navbar = () => {
             ))}
 
             {/* Mobile detect location */}
-            <motion.div
-              variants={itemVariants}
-              onClick={detectLocation}
-              className="flex items-center gap-1 py-2 px-2 rounded-md cursor-pointer hover:bg-gray-50 transition"
-            >
-              <FaMapMarkerAlt />
-              {loadingLocation ? "Detecting..." : city}
-            </motion.div>
+            {!isAdmin && (
+              <motion.div
+                variants={itemVariants}
+                onClick={detectLocation}
+                className="flex items-center gap-1 py-2 px-2 rounded-md cursor-pointer hover:bg-gray-50 transition"
+              >
+                <FaMapMarkerAlt />
+                {loadingLocation ? "Detecting..." : city}
+              </motion.div>
+            )}
 
             {user && (
               <>
-                <motion.div variants={itemVariants}>
-                  <NavLink
-                    to={user.role === 'admin' ? '/dashboard' : '/profile'}
-                    onClick={() => setOpen(false)}
-                    className="block py-2 border-b border-[#ddd] text-base font-medium hover:text-[#2e2e2e]"
-                  >
-                    {user.role === 'admin' ? 'Dashboard 🛠' : 'Profile 👤'}
-                  </NavLink>
-                </motion.div>
+                {!isAdmin && (
+                  <motion.div variants={itemVariants}>
+                    <NavLink
+                      to="/profile"
+                      onClick={() => setOpen(false)}
+                      className="block py-2 border-b border-[#ddd] text-base font-medium hover:text-[#2e2e2e]"
+                    >
+                      Profile 👤
+                    </NavLink>
+                  </motion.div>
+                )}
                 <motion.div variants={itemVariants}>
                   <button
                     onClick={() => {
